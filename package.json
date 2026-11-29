@@ -23,6 +23,7 @@
   },
   "homepage": "https://github.com/galanggstr24/UAS-KELOMPOK-6#readme",
   "devDependencies": {
+    "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   }
 }

@@ -1,32 +1,57 @@
-import * as readline from "readline/promises";
+// ===== BAGIAN 4: READ (TAMPIL DATA) =====
 
-// Tipe ukuran pakaian yang diperbolehkan
-type Ukuran = "S" | "M" | "L" | "XL" | "XXL";
+// Menampilkan seluruh data barang dalam bentuk tabel.
+function tampilSemuaData(): void {
+  console.log("\n=== DAFTAR BARANG ===");
 
-// Struktur data satu barang (entitas Barang dan Stok)
-interface Barang {
-  id: number; // id unik
-  nama: string; // nama pakaian
-  harga: number; // harga satuan
-  stok: Record<Ukuran, number>; // stok untuk tiap ukuran
+  // Menangani data kosong.
+  if (dataBarang.length === 0) {
+    console.log("Data barang masih kosong.");
+    return;
+  }
+
+  console.log("ID | Nama                    | Kategori | Harga      | Stok");
+  for (let i: number = 0; i < dataBarang.length; i++) {
+    const b: Barang = dataBarang[i];
+    console.log(
+      `${String(b.id).padEnd(2)} | ${b.nama.padEnd(23)} | ${b.kategori.padEnd(8)} | ${formatRupiah(b.harga).padEnd(10)} | ${b.stok}`
+    );
+  }
+
+  // Menghitung rata-rata stok per barang (operator pembagian).
+  const totalStok: number = hitungTotalStok();
+  const rataStok: number = totalStok / dataBarang.length;
+  console.log(`Total stok seluruh barang: ${totalStok} (rata-rata ${rataStok.toFixed(1)} per barang)`);
 }
 
-// Hasil perhitungan satu transaksi
-interface HasilHitung {
-  subtotal: number;
-  persenDiskon: number;
-  nominalDiskon: number;
-  totalBayar: number;
+// Menampilkan detail satu barang berdasarkan ID.
+function tampilDetailById(id: number): void {
+  const barang: Barang | undefined = dataBarang.find((b) => b.id === id);
+  if (barang === undefined) {
+    console.log(`Barang dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+  console.log("\n=== DETAIL BARANG ===");
+  console.log(`ID       : ${barang.id}`);
+  console.log(`Nama     : ${barang.nama}`);
+  console.log(`Kategori : ${barang.kategori}`);
+  console.log(`Harga    : ${formatRupiah(barang.harga)}`);
+  console.log(`Stok     : ${barang.stok}`);
 }
 
-// Daftar ukuran sebagai nilai tetap
-const daftarUkuran: Ukuran[] = ["S", "M", "L", "XL", "XXL"];
+// Sub-menu Read: tampil semua atau detail berdasarkan ID.
+async function menuRead(): Promise<void> {
+  console.log("\n--- LIHAT DATA ---");
+  console.log("1. Tampilkan semua barang");
+  console.log("2. Lihat detail berdasarkan ID");
+  const pilih: string = await tanya("Pilih (1-2): ");
 
-// Data awal (seed) disimpan di dalam memori menggunakan array
-const dataBarang: Barang[] = [
-  { id: 1, nama: "Kaos", harga: 50000, stok: { S: 10, M: 12, L: 8, XL: 5, XXL: 2 } },
-  { id: 2, nama: "Kemeja Panjang", harga: 120000, stok: { S: 6, M: 8, L: 7, XL: 4, XXL: 1 } },
-  { id: 3, nama: "Kemeja Pendek", harga: 95000, stok: { S: 5, M: 9, L: 6, XL: 3, XXL: 2 } },
-  { id: 4, nama: "Celana", harga: 150000, stok: { S: 4, M: 10, L: 9, XL: 6, XXL: 3 } },
-  { id: 5, nama: "Celana Pendek", harga: 70000, stok: { S: 7, M: 11, L: 8, XL: 4, XXL: 2 } },
-]
+  if (pilih === "1") {
+    tampilSemuaData();
+  } else if (pilih === "2") {
+    const id: number = await bacaAngka("Masukkan ID barang: ", true);
+    tampilDetailById(id);
+  } else {
+    console.log("Pilihan tidak valid.");
+  }
+}
