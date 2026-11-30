@@ -1,73 +1,59 @@
-// ===== BAGIAN 5: CREATE (TAMBAH DATA) =====
-
-interface Barang {
-  id: number | string;
-  nama: string;
-  kategori: string;
-  harga: number;
-  stok: number;
+// Menerima input dari pengguna dan membuang spasi di awal/akhir.
+async function tanya(pesan: string): Promise<string> {
+  return (await rl.question(pesan)).trim();
 }
 
-const dataBarang: Barang[] = [];
-
-// Membuat ID unik berdasarkan jumlah/angka terbesar yang sudah ada.
-function buatIdBaru(): number {
-  const idTerakhir = dataBarang.reduce((terbesar, barang) => {
-    const id = typeof barang.id === "number" ? barang.id : Number(barang.id);
-    return Number.isFinite(id) ? Math.max(terbesar, id) : terbesar;
-  }, 0);
-  return idTerakhir + 1;
+// Mengubah angka menjadi format rupiah.
+function formatRupiah(angka: number): string {
+  return `Rp${angka.toLocaleString("id-ID")}`;
 }
 
-// Membaca teks dari input pengguna.
+// Memeriksa teks: tidak kosong, berupa angka, dan tidak negatif.
+function angkaValid(teks: string): boolean {
+  return teks !== "" && !Number.isNaN(Number(teks)) && Number(teks) >= 0;
+}
+
+// Memeriksa harga: harus lebih dari 0 dan kelipatan 500.
+function hargaValid(harga: number): boolean {
+  return harga > 0 && harga % 500 === 0;
+}
+
+// Membaca teks dari pengguna sampai tidak kosong.
 async function bacaTeks(pesan: string): Promise<string> {
-  return new Promise((resolve) => {
-    process.stdin.once("data", (data: Buffer) => resolve(data.toString().trim()));
-    process.stdout.write(pesan);
-  });
+  let hasil: string = "";
+  while (hasil === "") {
+    hasil = await tanya(pesan);
+    if (hasil === "") {
+      console.log("Input tidak boleh kosong.");
+    }
+  }
+  return hasil;
 }
 
-// Membaca angka dari input pengguna dan memintanya kembali jika tidak valid.
-async function bacaAngka(pesan: string, stok: boolean): Promise<number> {
+// Membaca angka dari pengguna sampai valid (opsional harus bilangan bulat).
+async function bacaAngka(pesan: string, bulat: boolean): Promise<number> {
   while (true) {
-    const teks: string = await bacaTeks(pesan);
+    const teks: string = await tanya(pesan);
+    if (!angkaValid(teks)) {
+      console.log("Input harus berupa angka valid (tidak kosong dan tidak negatif).");
+      continue;
+    }
     const angka: number = Number(teks);
-
-    if (!Number.isFinite(angka) || (!stok && angka < 0)) {
-      console.log("Masukkan angka yang valid.");
+    if (bulat && !Number.isInteger(angka)) {
+      console.log("Input harus berupa bilangan bulat.");
       continue;
     }
-
-    if (stok && !Number.isInteger(angka)) {
-      console.log("Stok harus berupa bilangan bulat.");
-      continue;
-    }
-
     return angka;
   }
 }
 
-// Menambah barang baru dengan validasi input.
-async function tambahData(): Promise<void> {
-  console.log("\n--- TAMBAH BARANG ---");
-  const nama: string = await bacaTeks("Nama barang: ");
-  const kategori: string = await bacaTeks("Kategori (Atasan/Bawahan): ");
-
-  // Harga harus valid (lebih dari 0 dan kelipatan 500).
-  let harga: number = 0;
-  let hargaOk: boolean = false;
-  while (!hargaOk) {
-    harga = await bacaAngka("Harga: Rp", false);
-    if (harga > 0 && harga % 500 === 0) {
-      hargaOk = true;
-    } else {
-      console.log("Harga harus lebih dari 0 dan kelipatan 500.");
+// Membuat ID baru yang unik: ID terbesar saat ini + 1.
+function buatIdBaru(): number {
+  let idTerbesar: number = 0;
+  for (const barang of dataBarang) {
+    if (barang.id > idTerbesar) {
+      idTerbesar = barang.id;
     }
   }
-
-  const stok: number = await bacaAngka("Stok awal: ", true);
-
-  // Menyimpan data baru ke array dengan ID unik.
-  dataBarang.push({ id: buatIdBaru(), nama, kategori, harga, stok });
-  console.log(`Barang "${nama}" berhasil ditambahkan.`);
+  return idTerbesar + 1;
 }
