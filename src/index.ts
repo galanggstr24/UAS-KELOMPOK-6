@@ -1,73 +1,37 @@
-// ===== BAGIAN 5: CREATE (TAMBAH DATA) =====
+import * as readline from "node:readline/promises";
+import { stdin as input, stdout as output } from "node:process";
 
+// ===== BAGIAN 1: TIPE DATA, KONSTANTA, DAN DATA AWAL =====
+
+// Struktur satu data barang.
 interface Barang {
-  id: number | string;
+  id: number;
   nama: string;
   kategori: string;
   harga: number;
   stok: number;
 }
 
-const dataBarang: Barang[] = [];
-
-// Membuat ID unik berdasarkan jumlah/angka terbesar yang sudah ada.
-function buatIdBaru(): number {
-  const idTerakhir = dataBarang.reduce((terbesar, barang) => {
-    const id = typeof barang.id === "number" ? barang.id : Number(barang.id);
-    return Number.isFinite(id) ? Math.max(terbesar, id) : terbesar;
-  }, 0);
-  return idTerakhir + 1;
+// Struktur hasil perhitungan satu transaksi.
+interface HasilHitung {
+  subtotal: number;
+  persen: number;
+  potongan: number;
+  total: number;
 }
 
-// Membaca teks dari input pengguna.
-async function bacaTeks(pesan: string): Promise<string> {
-  return new Promise((resolve) => {
-    process.stdin.once("data", (data: Buffer) => resolve(data.toString().trim()));
-    process.stdout.write(pesan);
-  });
-}
+// Membuat input terminal.
+const rl = readline.createInterface({ input, output });
 
-// Membaca angka dari input pengguna dan memintanya kembali jika tidak valid.
-async function bacaAngka(pesan: string, stok: boolean): Promise<number> {
-  while (true) {
-    const teks: string = await bacaTeks(pesan);
-    const angka: number = Number(teks);
+// Nilai tetap yang tidak berubah.
+const namaToko: string = "Toko Baju Modaku";
+const daftarUkuran: string[] = ["S", "M", "L", "XL", "XXL"];
 
-    if (!Number.isFinite(angka) || (!stok && angka < 0)) {
-      console.log("Masukkan angka yang valid.");
-      continue;
-    }
-
-    if (stok && !Number.isInteger(angka)) {
-      console.log("Stok harus berupa bilangan bulat.");
-      continue;
-    }
-
-    return angka;
-  }
-}
-
-// Menambah barang baru dengan validasi input.
-async function tambahData(): Promise<void> {
-  console.log("\n--- TAMBAH BARANG ---");
-  const nama: string = await bacaTeks("Nama barang: ");
-  const kategori: string = await bacaTeks("Kategori (Atasan/Bawahan): ");
-
-  // Harga harus valid (lebih dari 0 dan kelipatan 500).
-  let harga: number = 0;
-  let hargaOk: boolean = false;
-  while (!hargaOk) {
-    harga = await bacaAngka("Harga: Rp", false);
-    if (harga > 0 && harga % 500 === 0) {
-      hargaOk = true;
-    } else {
-      console.log("Harga harus lebih dari 0 dan kelipatan 500.");
-    }
-  }
-
-  const stok: number = await bacaAngka("Stok awal: ", true);
-
-  // Menyimpan data baru ke array dengan ID unik.
-  dataBarang.push({ id: buatIdBaru(), nama, kategori, harga, stok });
-  console.log(`Barang "${nama}" berhasil ditambahkan.`);
-}
+// Data awal (seed) disimpan di array dalam memori.
+const dataBarang: Barang[] = [
+  { id: 1, nama: "Kaos", kategori: "Atasan", harga: 75000, stok: 10 },
+  { id: 2, nama: "Kemeja Lengan Panjang", kategori: "Atasan", harga: 130000, stok: 10 },
+  { id: 3, nama: "Kemeja Lengan Pendek", kategori: "Atasan", harga: 120000, stok: 10 },
+  { id: 4, nama: "Celana", kategori: "Bawahan", harga: 150000, stok: 10 },
+  { id: 5, nama: "Celana Pendek", kategori: "Bawahan", harga: 110000, stok: 10 },
+];
