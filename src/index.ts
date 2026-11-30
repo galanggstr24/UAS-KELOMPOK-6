@@ -1,3 +1,41 @@
+import * as readline from "node:readline/promises";
+import { stdin as input, stdout as output } from "node:process";
+
+// ===== BAGIAN 1: TIPE DATA, KONSTANTA, DAN DATA AWAL =====
+
+// Struktur satu data barang.
+interface Barang {
+  id: number;
+  nama: string;
+  kategori: string;
+  harga: number;
+  stok: number;
+}
+
+// Struktur hasil perhitungan satu transaksi.
+interface HasilHitung {
+  subtotal: number;
+  persen: number;
+  potongan: number;
+  total: number;
+}
+
+// Membuat input terminal.
+const rl = readline.createInterface({ input, output });
+
+// Nilai tetap yang tidak berubah.
+const namaToko: string = "Toko Baju Modaku";
+const daftarUkuran: string[] = ["S", "M", "L", "XL", "XXL"];
+
+// Data awal (seed) disimpan di array dalam memori.
+const dataBarang: Barang[] = [
+  { id: 1, nama: "Kaos", kategori: "Atasan", harga: 75000, stok: 10 },
+  { id: 2, nama: "Kemeja Lengan Panjang", kategori: "Atasan", harga: 130000, stok: 10 },
+  { id: 3, nama: "Kemeja Lengan Pendek", kategori: "Atasan", harga: 120000, stok: 10 },
+  { id: 4, nama: "Celana", kategori: "Bawahan", harga: 150000, stok: 10 },
+  { id: 5, nama: "Celana Pendek", kategori: "Bawahan", harga: 110000, stok: 10 },
+];
+
 // Menerima input dari pengguna dan membuang spasi di awal/akhir.
 async function tanya(pesan: string): Promise<string> {
   return (await rl.question(pesan)).trim();
@@ -57,40 +95,35 @@ function buatIdBaru(): number {
   }
   return idTerbesar + 1;
 }
-import * as readline from "node:readline/promises";
-import { stdin as input, stdout as output } from "node:process";
 
-// ===== BAGIAN 1: TIPE DATA, KONSTANTA, DAN DATA AWAL =====
-
-// Struktur satu data barang.
-interface Barang {
-  id: number;
-  nama: string;
-  kategori: string;
-  harga: number;
-  stok: number;
+// Menentukan persentase diskon berdasarkan total belanja (aturan sama dengan UTS).
+function tentukanDiskon(totalBelanja: number): number {
+  let persen: number;
+  if (totalBelanja >= 500000) {
+    persen = 15;
+  } else if (totalBelanja >= 300000) {
+    persen = 10;
+  } else if (totalBelanja >= 100000) {
+    persen = 5;
+  } else {
+    persen = 0;
+  }
+  return persen;
 }
 
-// Struktur hasil perhitungan satu transaksi.
-interface HasilHitung {
-  subtotal: number;
-  persen: number;
-  potongan: number;
-  total: number;
+// Menghitung subtotal, diskon, potongan, dan total pembayaran.
+function hitungTotal(harga: number, jumlah: number): HasilHitung {
+  const subtotal: number = harga * jumlah;
+  const persen: number = tentukanDiskon(subtotal);
+
+  // Potongan = subtotal x persen / 100 (memakai compound operator).
+  let potongan: number = subtotal;
+  potongan *= persen;
+  potongan /= 100;
+
+  // Total bayar = subtotal - potongan.
+  let total: number = subtotal;
+  total -= potongan;
+
+  return { subtotal, persen, potongan, total };
 }
-
-// Membuat input terminal.
-const rl = readline.createInterface({ input, output });
-
-// Nilai tetap yang tidak berubah.
-const namaToko: string = "Toko Baju Modaku";
-const daftarUkuran: string[] = ["S", "M", "L", "XL", "XXL"];
-
-// Data awal (seed) disimpan di array dalam memori.
-const dataBarang: Barang[] = [
-  { id: 1, nama: "Kaos", kategori: "Atasan", harga: 75000, stok: 10 },
-  { id: 2, nama: "Kemeja Lengan Panjang", kategori: "Atasan", harga: 130000, stok: 10 },
-  { id: 3, nama: "Kemeja Lengan Pendek", kategori: "Atasan", harga: 120000, stok: 10 },
-  { id: 4, nama: "Celana", kategori: "Bawahan", harga: 150000, stok: 10 },
-  { id: 5, nama: "Celana Pendek", kategori: "Bawahan", harga: 110000, stok: 10 },
-];
