@@ -1,52 +1,132 @@
-// ===== BAGIAN 5: CREATE (TAMBAH DATA) =====
+import * as readline from "node:readline/promises";
+import { stdin as input, stdout as output } from "node:process";
 
+// ===== BAGIAN 1: TIPE DATA, KONSTANTA, DAN DATA AWAL =====
+
+// Struktur satu data barang.
 interface Barang {
-  id: number | string;
+  id: number;
   nama: string;
   kategori: string;
   harga: number;
   stok: number;
 }
 
-const dataBarang: Barang[] = [];
-
-// Membuat ID unik berdasarkan jumlah/angka terbesar yang sudah ada.
-function buatIdBaru(): number {
-  const idTerakhir = dataBarang.reduce((terbesar, barang) => {
-    const id = typeof barang.id === "number" ? barang.id : Number(barang.id);
-    return Number.isFinite(id) ? Math.max(terbesar, id) : terbesar;
-  }, 0);
-  return idTerakhir + 1;
+// Struktur hasil perhitungan satu transaksi.
+interface HasilHitung {
+  subtotal: number;
+  persen: number;
+  potongan: number;
+  total: number;
 }
 
-// Membaca teks dari input pengguna.
+// Membuat input terminal.
+const rl = readline.createInterface({ input, output });
+
+// Nilai tetap yang tidak berubah.
+const namaToko: string = "Toko Baju Modaku";
+const daftarUkuran: string[] = ["S", "M", "L", "XL", "XXL"];
+
+// Data awal (seed) disimpan di array dalam memori.
+const dataBarang: Barang[] = [
+  { id: 1, nama: "Kaos", kategori: "Atasan", harga: 75000, stok: 10 },
+  { id: 2, nama: "Kemeja Lengan Panjang", kategori: "Atasan", harga: 130000, stok: 10 },
+  { id: 3, nama: "Kemeja Lengan Pendek", kategori: "Atasan", harga: 120000, stok: 10 },
+  { id: 4, nama: "Celana", kategori: "Bawahan", harga: 150000, stok: 10 },
+  { id: 5, nama: "Celana Pendek", kategori: "Bawahan", harga: 110000, stok: 10 },
+];
+
+// Menerima input dari pengguna dan membuang spasi di awal/akhir.
+async function tanya(pesan: string): Promise<string> {
+  return (await rl.question(pesan)).trim();
+}
+
+// Mengubah angka menjadi format rupiah.
+function formatRupiah(angka: number): string {
+  return `Rp${angka.toLocaleString("id-ID")}`;
+}
+
+// Memeriksa teks: tidak kosong, berupa angka, dan tidak negatif.
+function angkaValid(teks: string): boolean {
+  return teks !== "" && !Number.isNaN(Number(teks)) && Number(teks) >= 0;
+}
+
+// Memeriksa harga: harus lebih dari 0 dan kelipatan 500.
+function hargaValid(harga: number): boolean {
+  return harga > 0 && harga % 500 === 0;
+}
+
+// Membaca teks dari pengguna sampai tidak kosong.
 async function bacaTeks(pesan: string): Promise<string> {
-  return new Promise((resolve) => {
-    process.stdin.once("data", (data: Buffer) => resolve(data.toString().trim()));
-    process.stdout.write(pesan);
-  });
+  let hasil: string = "";
+  while (hasil === "") {
+    hasil = await tanya(pesan);
+    if (hasil === "") {
+      console.log("Input tidak boleh kosong.");
+    }
+  }
+  return hasil;
 }
 
-// Membaca angka dari input pengguna dan memintanya kembali jika tidak valid.
-async function bacaAngka(pesan: string, stok: boolean): Promise<number> {
+// Membaca angka dari pengguna sampai valid (opsional harus bilangan bulat).
+async function bacaAngka(pesan: string, bulat: boolean): Promise<number> {
   while (true) {
-    const teks: string = await bacaTeks(pesan);
+    const teks: string = await tanya(pesan);
+    if (!angkaValid(teks)) {
+      console.log("Input harus berupa angka valid (tidak kosong dan tidak negatif).");
+      continue;
+    }
     const angka: number = Number(teks);
-
-    if (!Number.isFinite(angka) || (!stok && angka < 0)) {
-      console.log("Masukkan angka yang valid.");
+    if (bulat && !Number.isInteger(angka)) {
+      console.log("Input harus berupa bilangan bulat.");
       continue;
     }
-
-    if (stok && !Number.isInteger(angka)) {
-      console.log("Stok harus berupa bilangan bulat.");
-      continue;
-    }
-
     return angka;
   }
 }
 
+// Membuat ID baru yang unik: ID terbesar saat ini + 1.
+function buatIdBaru(): number {
+  let idTerbesar: number = 0;
+  for (const barang of dataBarang) {
+    if (barang.id > idTerbesar) {
+      idTerbesar = barang.id;
+    }
+  }
+  return idTerbesar + 1;
+}
+
+// Menentukan persentase diskon berdasarkan total belanja (aturan sama dengan UTS).
+function tentukanDiskon(totalBelanja: number): number {
+  let persen: number;
+  if (totalBelanja >= 500000) {
+    persen = 15;
+  } else if (totalBelanja >= 300000) {
+    persen = 10;
+  } else if (totalBelanja >= 100000) {
+    persen = 5;
+  } else {
+    persen = 0;
+  }
+  return persen;
+}
+
+// Menghitung subtotal, diskon, potongan, dan total pembayaran.
+function hitungTotal(harga: number, jumlah: number): HasilHitung {
+  const subtotal: number = harga * jumlah;
+  const persen: number = tentukanDiskon(subtotal);
+
+  // Potongan = subtotal x persen / 100 (memakai compound operator).
+  let potongan: number = subtotal;
+  potongan *= persen;
+  potongan /= 100;
+
+  // Total bayar = subtotal - potongan.
+  let total: number = subtotal;
+  total -= potongan;
+
+  return { subtotal, persen, potongan, total };
+}
 // Menambah barang baru dengan validasi input.
 async function tambahData(): Promise<void> {
   console.log("\n--- TAMBAH BARANG ---");
@@ -58,7 +138,7 @@ async function tambahData(): Promise<void> {
   let hargaOk: boolean = false;
   while (!hargaOk) {
     harga = await bacaAngka("Harga: Rp", false);
-    if (harga > 0 && harga % 500 === 0) {
+    if (hargaValid(harga)) {
       hargaOk = true;
     } else {
       console.log("Harga harus lebih dari 0 dan kelipatan 500.");
