@@ -127,3 +127,27 @@ function hitungTotal(harga: number, jumlah: number): HasilHitung {
 
   return { subtotal, persen, potongan, total };
 }
+// Menambah barang baru dengan validasi input.
+async function tambahData(): Promise<void> {
+  console.log("\n--- TAMBAH BARANG ---");
+  const nama: string = await bacaTeks("Nama barang: ");
+  const kategori: string = await bacaTeks("Kategori (Atasan/Bawahan): ");
+
+  // Harga harus valid (lebih dari 0 dan kelipatan 500).
+  let harga: number = 0;
+  let hargaOk: boolean = false;
+  while (!hargaOk) {
+    harga = await bacaAngka("Harga: Rp", false);
+    if (hargaValid(harga)) {
+      hargaOk = true;
+    } else {
+      console.log("Harga harus lebih dari 0 dan kelipatan 500.");
+    }
+  }
+
+  const stok: number = await bacaAngka("Stok awal: ", true);
+
+  // Menyimpan data baru ke array dengan ID unik.
+  dataBarang.push({ id: buatIdBaru(), nama, kategori, harga, stok });
+  console.log(`Barang "${nama}" berhasil ditambahkan.`);
+}
