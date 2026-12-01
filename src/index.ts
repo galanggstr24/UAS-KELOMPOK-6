@@ -95,7 +95,16 @@ function buatIdBaru(): number {
   }
   return idTerbesar + 1;
 }
-
+// Menjumlahkan stok seluruh barang menggunakan while.
+function hitungTotalStok(): number {
+  let total: number = 0;
+  let i: number = 0;
+  while (i < dataBarang.length) {
+    total += dataBarang[i]!.stok;
+    i++;
+  }
+  return total;
+}
 // Menentukan persentase diskon berdasarkan total belanja (aturan sama dengan UTS).
 function tentukanDiskon(totalBelanja: number): number {
   let persen: number;
@@ -151,3 +160,36 @@ async function tambahData(): Promise<void> {
   dataBarang.push({ id: buatIdBaru(), nama, kategori, harga, stok });
   console.log(`Barang "${nama}" berhasil ditambahkan.`);
 }
+// ===== BAGIAN 4: READ (TAMPIL DATA) =====
+
+// Menampilkan seluruh data barang dalam bentuk tabel.
+function tampilSemuaData(): void {
+  console.log("\n=== DAFTAR BARANG ===");
+
+  // Menangani data kosong.
+  if (dataBarang.length === 0) {
+    console.log("Data barang masih kosong.");
+    return;
+  }
+
+  console.log("ID | Nama                    | Kategori | Harga      | Stok");
+  for (let i: number = 0; i < dataBarang.length; i++) {
+    const b: Barang = dataBarang[i]!;
+    console.log(
+      `${String(b.id).padEnd(2)} | ${b.nama.padEnd(23)} | ${b.kategori.padEnd(8)} | ${formatRupiah(b.harga).padEnd(10)} | ${b.stok}`
+    );
+  }
+
+  // Menghitung rata-rata stok per barang (operator pembagian).
+  const totalStok: number = hitungTotalStok();
+  const rataStok: number = totalStok / dataBarang.length;
+  console.log(`Total stok seluruh barang: ${totalStok} (rata-rata ${rataStok.toFixed(1)} per barang)`);
+}
+
+// Menampilkan detail satu barang berdasarkan ID.
+function tampilDetailById(id: number): void {
+  const barang: Barang | undefined = dataBarang.find((b) => b.id === id);
+  if (barang === undefined) {
+    console.log(`Barang dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
