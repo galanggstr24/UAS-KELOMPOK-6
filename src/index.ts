@@ -95,7 +95,16 @@ function buatIdBaru(): number {
   }
   return idTerbesar + 1;
 }
-
+// Menjumlahkan stok seluruh barang menggunakan while.
+function hitungTotalStok(): number {
+  let total: number = 0;
+  let i: number = 0;
+  while (i < dataBarang.length) {
+    total += dataBarang[i]!.stok;
+    i++;
+  }
+  return total;
+}
 // Menentukan persentase diskon berdasarkan total belanja (aturan sama dengan UTS).
 function tentukanDiskon(totalBelanja: number): number {
   let persen: number;
