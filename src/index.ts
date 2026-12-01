@@ -167,7 +167,14 @@ function tampilDetailById(id: number): void {
     console.log(`Barang dengan ID ${id} tidak ditemukan.`);
     return;
   }
-  
+  console.log("\n=== DETAIL BARANG ===");
+  console.log(`ID       : ${barang.id}`);
+  console.log(`Nama     : ${barang.nama}`);
+  console.log(`Kategori : ${barang.kategori}`);
+  console.log(`Harga    : ${formatRupiah(barang.harga)}`);
+  console.log(`Stok     : ${barang.stok}`);
+}
+
 // Menambah barang baru dengan validasi input.
 async function tambahData(): Promise<void> {
   console.log("\n--- TAMBAH BARANG ---");
