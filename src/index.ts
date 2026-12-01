@@ -174,7 +174,22 @@ function tampilDetailById(id: number): void {
   console.log(`Harga    : ${formatRupiah(barang.harga)}`);
   console.log(`Stok     : ${barang.stok}`);
 }
+// Sub-menu Read: tampil semua atau detail berdasarkan ID.
+async function menuRead(): Promise<void> {
+  console.log("\n--- LIHAT DATA ---");
+  console.log("1. Tampilkan semua barang");
+  console.log("2. Lihat detail berdasarkan ID");
+  const pilih: string = await tanya("Pilih (1-2): ");
 
+  if (pilih === "1") {
+    tampilSemuaData();
+  } else if (pilih === "2") {
+    const id: number = await bacaAngka("Masukkan ID barang: ", true);
+    tampilDetailById(id);
+  } else {
+    console.log("Pilihan tidak valid.");
+  }
+}
 // Menambah barang baru dengan validasi input.
 async function tambahData(): Promise<void> {
   console.log("\n--- TAMBAH BARANG ---");
