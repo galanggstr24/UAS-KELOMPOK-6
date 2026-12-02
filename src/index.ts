@@ -199,3 +199,44 @@ async function tambahData(): Promise<void> {
   dataBarang.push({ id: buatIdBaru(), nama, kategori, harga, stok });
   console.log(`Barang "${nama}" berhasil ditambahkan.`);
 }
+
+// ===== BAGIAN 2: MENU UTAMA =====
+
+async function main(): Promise<void> {
+  console.log(`=== ${namaToko} ===`);
+
+  let jalan: boolean = true;
+  while (jalan) {
+    console.log("\n--- MENU ---");
+    console.log("1. Lihat semua barang");
+    console.log("2. Lihat detail barang");
+    console.log("3. Tambah barang");
+    console.log("0. Keluar");
+
+    const pilihan: string = await tanya("Pilih menu: ");
+
+    switch (pilihan) {
+      case "1":
+        tampilSemuaData();
+        break;
+      case "2": {
+        const id: number = await bacaAngka("Masukkan ID barang: ", true);
+        tampilDetailById(id);
+        break;
+      }
+      case "3":
+        await tambahData();
+        break;
+      case "0":
+        jalan = false;
+        console.log("Terima kasih!");
+        break;
+      default:
+        console.log("Menu tidak valid.");
+    }
+  }
+
+  rl.close(); // penting: tutup readline agar program berhenti
+}
+
+main();
