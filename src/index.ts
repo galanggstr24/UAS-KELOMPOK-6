@@ -390,3 +390,104 @@ function tampilHasilCari(hasil: Barang[]): void {
     console.log(`[${b.id}] ${b.nama} | ${b.kategori} | ${formatRupiah(b.harga)} | stok ${b.stok}`);
   });
 }
+// ===== BAGIAN 8 =====
+// Memproses penjualan satu barang dan memperbarui stok.
+async function transaksiPenjualan(): Promise<void> {
+  console.log("\n--- TRANSAKSI PENJUALAN ---");
+  if (dataBarang.length === 0) {
+    console.log("Data barang masih kosong.");
+    return;
+  }
+
+  tampilSemuaData();
+  const id: number = await bacaAngka("Masukkan ID barang: ", true);
+  const barang: Barang | undefined = dataBarang.find((b) => b.id === id);
+  if (barang === undefined) {
+    console.log(`Barang dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+
+  let jumlah: number = 0;
+  while (jumlah <= 0) {
+    jumlah = await bacaAngka("Jumlah yang dibeli: ", true);
+    if (jumlah <= 0) {
+      console.log("Jumlah pembelian harus lebih dari 0.");
+    }
+  }
+  if (jumlah > barang.stok) {
+    console.log(`Stok tidak mencukupi. Stok tersedia: ${barang.stok}.`);
+    return;
+  }
+
+  const hasil: HasilHitung = hitungTotal(barang.harga, jumlah);
+  barang.stok -= jumlah;
+  console.log(`Barang  : ${barang.nama}`);
+  console.log(`Jumlah  : ${jumlah}`);
+  console.log(`Subtotal: ${formatRupiah(hasil.subtotal)}`);
+  console.log(`Diskon  : ${hasil.persen}% (${formatRupiah(hasil.potongan)})`);
+  console.log(`Total   : ${formatRupiah(hasil.total)}`);
+  console.log("Transaksi berhasil.");
+}
+
+// Mencari barang dengan kata kunci nama + filter kategori.
+async function cariData(): Promise<void> {
+  console.log("\n--- CARI BARANG ---");
+  const kunci: string = (await tanya("Kata kunci nama (Enter = semua): ")).toLowerCase();
+  const filterKategori: string = (await tanya("Filter kategori (Atasan/Bawahan, Enter = semua): ")).toLowerCase();
+
+  // Menyaring data lalu menampilkan hasilnya.
+  const hasil: Barang[] = filterBarang(kunci, filterKategori);
+  tampilHasilCari(hasil);
+}
+
+// ----- (2) BAGIAN 10 -----
+// Perulangan menu sampai pengguna memilih keluar.
+async function menuUtama(): Promise<void> {
+  let berjalan: boolean = true;
+
+  while (berjalan) {
+    tampilMenu();
+    const pilihan: string = await tanya("Pilih menu (0-6): ");
+
+    switch (pilihan) {
+      case "1":
+        await transaksiPenjualan();
+        break;
+      case "2":
+        await tambahData();
+        break;
+      case "3":
+        await menuRead();
+        break;
+      case "4":
+        await ubahData();
+        break;
+      case "5":
+        await hapusData();
+        break;
+      case "6":
+        await cariData();
+        break;
+      case "0":
+        console.log("Terima kasih telah menggunakan aplikasi kasir.");
+        berjalan = false;
+        break;
+      default:
+        console.log("Menu tidak valid, silakan pilih 0-6.");
+        break;
+    }
+  }
+
+  // Menutup input terminal setelah keluar.
+  rl.close();
+}
+
+// Menjalankan program dan menangani kesalahan.
+menuUtama().catch((error: unknown) => {
+  console.error("Terjadi kesalahan:", error);
+  rl.close();
+});
+
+function tampilMenu() {
+  throw new Error("Function not implemented.");
+}
