@@ -329,3 +329,32 @@ async function ubahData(): Promise<void> {
 
   console.log("Data barang berhasil diubah.");
 }
+// ===== BAGIAN 7: DELETE (HAPUS DATA) =====
+
+// Menghapus barang berdasarkan ID dengan konfirmasi Y/N.
+async function hapusData(): Promise<void> {
+  console.log("\n--- HAPUS BARANG ---");
+  if (dataBarang.length === 0) {
+    console.log("Data barang masih kosong.");
+    return;
+  }
+
+  tampilSemuaData();
+  const id: number = await bacaAngka("Masukkan ID barang yang dihapus: ", true);
+  const index: number = dataBarang.findIndex((b) => b.id === id);
+
+  if (index === -1) {
+    console.log(`Barang dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+
+  const yakin: string = (await tanya(`Yakin hapus "${dataBarang[index]!.nama}"? (Y/N): `)).toUpperCase();
+  if (yakin === "Y" || yakin === "YA") {
+    dataBarang.splice(index, 1);
+    console.log("Barang berhasil dihapus.");
+  } else if (yakin === "N") {
+    console.log("Penghapusan dibatalkan.");
+  } else {
+    console.log("Jawaban tidak valid, penghapusan dibatalkan.");
+  }
+}
