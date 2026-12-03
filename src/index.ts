@@ -215,6 +215,7 @@ async function tambahData(): Promise<void> {
   console.log(`Barang "${nama}" berhasil ditambahkan.`);
 }
 
+
 // ===== BAGIAN 2: MENU UTAMA =====
 
 async function main(): Promise<void> {
@@ -293,10 +294,20 @@ async function ubahStok(barang: Barang): Promise<void> {
 // Mengubah data barang berdasarkan ID (Enter = lewati kolom).
 async function ubahData(): Promise<void> {
   console.log("\n--- UBAH BARANG ---");
+=======
+// ===== BAGIAN 4: READ (TAMPIL DATA) =====
+
+// Menampilkan seluruh data barang dalam bentuk tabel.
+function tampilSemuaData(): void {
+  console.log("\n=== DAFTAR BARANG ===");
+
+  // Menangani data kosong.
+
   if (dataBarang.length === 0) {
     console.log("Data barang masih kosong.");
     return;
   }
+
 
   tampilSemuaData();
   const id: number = await bacaAngka("Masukkan ID barang yang diubah: ", true);
@@ -358,3 +369,26 @@ async function hapusData(): Promise<void> {
     console.log("Jawaban tidak valid, penghapusan dibatalkan.");
   }
 }
+
+  console.log("ID | Nama                    | Kategori | Harga      | Stok");
+  for (let i: number = 0; i < dataBarang.length; i++) {
+    const b: Barang = dataBarang[i]!;
+    console.log(
+      `${String(b.id).padEnd(2)} | ${b.nama.padEnd(23)} | ${b.kategori.padEnd(8)} | ${formatRupiah(b.harga).padEnd(10)} | ${b.stok}`
+    );
+  }
+
+  // Menghitung rata-rata stok per barang (operator pembagian).
+  const totalStok: number = hitungTotalStok();
+  const rataStok: number = totalStok / dataBarang.length;
+  console.log(`Total stok seluruh barang: ${totalStok} (rata-rata ${rataStok.toFixed(1)} per barang)`);
+}
+
+// Menampilkan detail satu barang berdasarkan ID.
+function tampilDetailById(id: number): void {
+  const barang: Barang | undefined = dataBarang.find((b) => b.id === id);
+  if (barang === undefined) {
+    console.log(`Barang dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+
