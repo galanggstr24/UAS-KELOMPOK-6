@@ -390,9 +390,10 @@ function tampilHasilCari(hasil: Barang[]): void {
     console.log(`[${b.id}] ${b.nama} | ${b.kategori} | ${formatRupiah(b.harga)} | stok ${b.stok}`);
   });
 }
-// ===== BAGIAN 8 =====
+// ===== BAGIAN 8 ===== 
+
 // Memproses penjualan satu barang dan memperbarui stok.
-async function transaksiPenjualan(): Promise<void> {
+async function transaksiPenjualanLengkap(): Promise<void> {
   console.log("\n--- TRANSAKSI PENJUALAN ---");
   if (dataBarang.length === 0) {
     console.log("Data barang masih kosong.");
@@ -438,6 +439,162 @@ async function cariData(): Promise<void> {
   // Menyaring data lalu menampilkan hasilnya.
   const hasil: Barang[] = filterBarang(kunci, filterKategori);
   tampilHasilCari(hasil);
+}
+// ===== BAGIAN 9: TRANSAKSI PENJUALAN (ALUR KODE UTS) =====
+
+// Mengurangi stok barang setelah pembayaran berhasil.
+function kurangiStok(barang: Barang, jumlah: number): void {
+  barang.stok -= jumlah;
+}
+
+// Menampilkan rincian belanja sebelum pembayaran.
+function cetakRincian(namaBarang: string, hargaBarang: number, jumlah: number, hasil: HasilHitung): void {
+  console.log(`\nBarang         : ${namaBarang}`);
+  console.log(`Harga Satuan   : ${formatRupiah(hargaBarang)}`);
+  console.log(`Jumlah         : ${jumlah}`);
+  console.log(`Subtotal       : ${formatRupiah(hasil.subtotal)}`);
+  console.log(`Diskon         : ${hasil.persen}%`);
+  console.log(`Potongan       : ${formatRupiah(hasil.potongan)}`);
+  console.log(`Total Bayar    : ${formatRupiah(hasil.total)}`);
+}
+
+// Menampilkan struk transaksi setelah pembayaran berhasil.
+function cetakStruk(
+  namaBarang: string,
+  hargaBarang: number,
+  jumlah: number,
+  ukuran: string,
+  hasil: HasilHitung,
+  namaMetode: string,
+  uangBayar: number,
+  kembalian: number,
+  sisaStok: number
+): void {
+  console.log("\n===== STRUK BELANJA =====");
+  console.log(`Barang         : ${namaBarang}`);
+  console.log(`Harga Satuan   : ${formatRupiah(hargaBarang)}`);
+  console.log(`Jumlah         : ${jumlah}`);
+  console.log(`Ukuran         : ${ukuran}`);
+  console.log(`Subtotal       : ${formatRupiah(hasil.subtotal)}`);
+  console.log(`Diskon         : ${hasil.persen}%`);
+  console.log(`Potongan       : ${formatRupiah(hasil.potongan)}`);
+  console.log(`Total Bayar    : ${formatRupiah(hasil.total)}`);
+  console.log(`Metode         : ${namaMetode}`);
+
+  if (namaMetode === "Tunai") {
+    console.log(`Uang Diterima  : ${formatRupiah(uangBayar)}`);
+    console.log(`Kembalian      : ${formatRupiah(kembalian)}`);
+  }
+
+  console.log(`Sisa Stok      : ${sisaStok}`);
+  console.log("Status         : LUNAS");
+}
+
+// Alur transaksi dari kode UTS, kini dibungkus fungsi dan membaca data dari array.
+async function transaksiPenjualan(): Promise<void> {
+  // Menampilkan daftar barang.
+  console.log(`\n=== ${namaToko} ===`);
+  if (dataBarang.length === 0) {
+    console.log("Data barang kosong. Tambah barang terlebih dahulu.");
+    return;
+  }
+  tampilSemuaData();
+
+  // Memilih barang berdasarkan ID (pengganti switch pilihan 1-5 di UTS).
+  const pilihan: number = Number(await tanya("Pilih ID barang: "));
+  const barang: Barang | undefined = dataBarang.find((b) => b.id === pilihan);
+
+  if (barang === undefined) {
+    console.log("Pilihan barang tidak tersedia.");
+    return;
+  }
+
+  // Menyimpan data transaksi.
+  const namaBarang: string = barang.nama.toUpperCase();
+  const hargaBarang: number = barang.harga;
+  let stokBarang: number = barang.stok;
+  let totalBelanja: number = 0;
+
+  // Memasukkan jumlah dan ukuran pakaian.
+  const jumlahBarang: number = Number(await tanya("Jumlah barang: "));
+  const ukuran: string = (await tanya("Ukuran (S/M/L/XL/XXL): ")).toUpperCase();
+
+  // Memeriksa jumlah barang.
+  if (jumlahBarang > 0 && Number.isInteger(jumlahBarang)) {
+    // Memeriksa ketersediaan stok.
+    if (jumlahBarang <= stokBarang) {
+      // Memeriksa ukuran pakaian.
+      if (daftarUkuran.includes(ukuran)) {
+        // Memastikan harga barang valid.
+        if (hargaBarang > 0) {
+          // Menghitung subtotal, diskon, potongan, dan total (fungsi hitungTotal).
+          const hasil: HasilHitung = hitungTotal(hargaBarang, jumlahBarang);
+          totalBelanja = hasil.total;
+
+          // Menampilkan rincian belanja (fungsi cetakRincian).
+          cetakRincian(namaBarang, hargaBarang, jumlahBarang, hasil);
+
+          // Memilih metode pembayaran.
+          console.log("\nMetode Pembayaran:");
+          console.log("1. Tunai");
+          console.log("2. QRIS");
+
+          const metode: string = await tanya("Pilih metode (1-2): ");
+          let namaMetode: string = "";
+
+          // Memeriksa metode pembayaran.
+          if (metode === "1") {
+            namaMetode = "Tunai";
+          } else if (metode === "2") {
+            namaMetode = "QRIS";
+          } else {
+            console.log("Metode pembayaran tidak tersedia.");
+            return;
+          }
+
+          // Menyiapkan data pembayaran.
+          let pembayaranBerhasil: boolean = false;
+          let uangBayar: number = 0;
+          let kembalian: number = 0;
+
+          // Memproses pembayaran tunai atau QRIS.
+          if (namaMetode === "Tunai") {
+            uangBayar = Number(await tanya("Uang pembayaran: Rp"));
+
+            // Memastikan uang valid dan mencukupi.
+            if (Number.isFinite(uangBayar) && uangBayar >= totalBelanja) {
+              pembayaranBerhasil = true;
+              kembalian = uangBayar - totalBelanja;
+            } else {
+              pembayaranBerhasil = false;
+            }
+          } else {
+            // QRIS dianggap berhasil sebagai simulasi.
+            pembayaranBerhasil = true;
+          }
+
+          // Memperbarui stok di array jika pembayaran berhasil.
+          if (pembayaranBerhasil && totalBelanja > 0) {
+            kurangiStok(barang, jumlahBarang);
+            stokBarang = barang.stok;
+
+            // Menampilkan struk transaksi (fungsi cetakStruk).
+            cetakStruk(namaBarang, hargaBarang, jumlahBarang, ukuran, hasil, namaMetode, uangBayar, kembalian, stokBarang);
+          } else {
+            console.log("Pembayaran gagal. Periksa kembali jumlah uang.");
+          }
+        } else {
+          console.log("Harga barang tidak valid.");
+        }
+      } else {
+        console.log("Ukuran tidak tersedia.");
+      }
+    } else {
+      console.log(`Stok tidak mencukupi. Sisa stok: ${stokBarang}`);
+    }
+  } else {
+    console.log("Jumlah barang tidak valid.");
+  }
 }
 
 // ----- (2) BAGIAN 10 -----
