@@ -377,3 +377,16 @@ function filterBarang(kunci: string, filterKategori: string): Barang[] {
       (filterKategori === "" || b.kategori.toLowerCase() === filterKategori)
   );
 }
+// Menampilkan hasil pencarian beserta jumlahnya.
+function tampilHasilCari(hasil: Barang[]): void {
+  // Menangani hasil kosong.
+  if (hasil.length === 0) {
+    console.log("Barang tidak ditemukan.");
+    return;
+  }
+
+  console.log(`Ditemukan ${hasil.length} barang:`);
+  hasil.forEach((b) => {
+    console.log(`[${b.id}] ${b.nama} | ${b.kategori} | ${formatRupiah(b.harga)} | stok ${b.stok}`);
+  });
+}
