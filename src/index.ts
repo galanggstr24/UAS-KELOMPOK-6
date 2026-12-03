@@ -367,4 +367,13 @@ async function hapusData(): Promise<void> {
     console.log("Jawaban tidak valid, penghapusan dibatalkan.");
   }
 }
+// ===== BAGIAN 8: SEARCH (CARI DATA) =====
 
+// Menyaring barang berdasarkan kata kunci nama dan filter kategori (tidak sensitif huruf besar/kecil).
+function filterBarang(kunci: string, filterKategori: string): Barang[] {
+  return dataBarang.filter(
+    (b) =>
+      b.nama.toLowerCase().includes(kunci) &&
+      (filterKategori === "" || b.kategori.toLowerCase() === filterKategori)
+  );
+}
