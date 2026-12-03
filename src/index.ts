@@ -288,3 +288,44 @@ async function ubahStok(barang: Barang): Promise<void> {
     }
   }
 }
+// ===== BAGIAN 6: UPDATE (UBAH DATA) =====
+
+// Mengubah data barang berdasarkan ID (Enter = lewati kolom).
+async function ubahData(): Promise<void> {
+  console.log("\n--- UBAH BARANG ---");
+  if (dataBarang.length === 0) {
+    console.log("Data barang masih kosong.");
+    return;
+  }
+
+  tampilSemuaData();
+  const id: number = await bacaAngka("Masukkan ID barang yang diubah: ", true);
+  const index: number = dataBarang.findIndex((b) => b.id === id);
+
+  if (index === -1) {
+    console.log(`Barang dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+
+  const barang: Barang = dataBarang[index]!;
+  console.log(`\nData lama -> ${barang.nama} | ${barang.kategori} | ${formatRupiah(barang.harga)} | stok ${barang.stok}`);
+  console.log("Tekan Enter untuk melewati kolom yang tidak diubah.");
+
+  // Ubah nama.
+  const namaBaru: string = await tanya(`Nama baru [${barang.nama}]: `);
+  if (namaBaru !== "") {
+    barang.nama = namaBaru;
+  }
+
+  // Ubah kategori.
+  const kategoriBaru: string = await tanya(`Kategori baru [${barang.kategori}]: `);
+  if (kategoriBaru !== "") {
+    barang.kategori = kategoriBaru;
+  }
+
+  // Ubah harga dan stok (fungsi ubahHarga dan ubahStok).
+  await ubahHarga(barang);
+  await ubahStok(barang);
+
+  console.log("Data barang berhasil diubah.");
+}
