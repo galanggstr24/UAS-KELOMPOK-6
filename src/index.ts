@@ -233,6 +233,8 @@ async function main(): Promise<void> {
         break;
       default:
         console.log("Menu tidak valid.");
+
+
     }
   }
 
@@ -240,3 +242,34 @@ async function main(): Promise<void> {
 }
 
 main();
+// Mengubah harga barang (Enter = lewati, input tetap divalidasi).
+async function ubahHarga(barang: Barang): Promise<void> {
+  let selesaiHarga: boolean = false;
+  while (!selesaiHarga) {
+    const teks: string = await tanya(`Harga baru [${barang.harga}]: `);
+    if (teks === "") {
+      selesaiHarga = true;
+    } else if (angkaValid(teks) && hargaValid(Number(teks))) {
+      barang.harga = Number(teks);
+      selesaiHarga = true;
+    } else {
+      console.log("Harga harus angka lebih dari 0 dan kelipatan 500.");
+    }
+  }
+}
+
+// Mengubah stok barang (Enter = lewati, input tetap divalidasi).
+async function ubahStok(barang: Barang): Promise<void> {
+  let selesaiStok: boolean = false;
+  while (!selesaiStok) {
+    const teks: string = await tanya(`Stok baru [${barang.stok}]: `);
+    if (teks === "") {
+      selesaiStok = true;
+    } else if (angkaValid(teks) && Number.isInteger(Number(teks))) {
+      barang.stok = Number(teks);
+      selesaiStok = true;
+    } else {
+      console.log("Stok harus bilangan bulat tidak negatif.");
+    }
+  }
+}
