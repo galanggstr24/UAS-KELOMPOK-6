@@ -214,6 +214,87 @@ async function tambahData(): Promise<void> {
   dataBarang.push({ id: buatIdBaru(), nama, kategori, harga, stok });
   console.log(`Barang "${nama}" berhasil ditambahkan.`);
 }
+
+
+// ===== BAGIAN 2: MENU UTAMA =====
+
+async function main(): Promise<void> {
+  console.log(`=== ${namaToko} ===`);
+
+  let jalan: boolean = true;
+  while (jalan) {
+    console.log("\n--- MENU ---");
+    console.log("1. Lihat semua barang");
+    console.log("2. Lihat detail barang");
+    console.log("3. Tambah barang");
+    console.log("0. Keluar");
+
+    const pilihan: string = await tanya("Pilih menu: ");
+
+    switch (pilihan) {
+      case "1":
+        tampilSemuaData();
+        break;
+      case "2": {
+        const id: number = await bacaAngka("Masukkan ID barang: ", true);
+        tampilDetailById(id);
+        break;
+      }
+      case "3":
+        await tambahData();
+        break;
+      case "0":
+        jalan = false;
+        console.log("Terima kasih!");
+        break;
+      default:
+        console.log("Menu tidak valid.");
+
+
+    }
+  }
+
+  rl.close(); // penting: tutup readline agar program berhenti
+}
+
+main();
+// Mengubah harga barang (Enter = lewati, input tetap divalidasi).
+async function ubahHarga(barang: Barang): Promise<void> {
+  let selesaiHarga: boolean = false;
+  while (!selesaiHarga) {
+    const teks: string = await tanya(`Harga baru [${barang.harga}]: `);
+    if (teks === "") {
+      selesaiHarga = true;
+    } else if (angkaValid(teks) && hargaValid(Number(teks))) {
+      barang.harga = Number(teks);
+      selesaiHarga = true;
+    } else {
+      console.log("Harga harus angka lebih dari 0 dan kelipatan 500.");
+    }
+  }
+}
+
+// Mengubah stok barang (Enter = lewati, input tetap divalidasi).
+async function ubahStok(barang: Barang): Promise<void> {
+  let selesaiStok: boolean = false;
+  while (!selesaiStok) {
+    const teks: string = await tanya(`Stok baru [${barang.stok}]: `);
+    if (teks === "") {
+      selesaiStok = true;
+    } else if (angkaValid(teks) && Number.isInteger(Number(teks))) {
+      barang.stok = Number(teks);
+      selesaiStok = true;
+    } else {
+      console.log("Stok harus bilangan bulat tidak negatif.");
+    }
+  }
+}
+// ===== BAGIAN 6: UPDATE (UBAH DATA) =====
+
+// Mengubah data barang berdasarkan ID (Enter = lewati kolom).
+async function ubahData(): Promise<void> {
+  console.log("\n--- UBAH BARANG ---");
+=======
 // ===== BAGIAN 4: READ (TAMPIL DATA) =====
 
 // Menampilkan seluruh data barang dalam bentuk tabel.
@@ -221,10 +302,73 @@ function tampilSemuaData(): void {
   console.log("\n=== DAFTAR BARANG ===");
 
   // Menangani data kosong.
+
   if (dataBarang.length === 0) {
     console.log("Data barang masih kosong.");
     return;
   }
+
+
+  tampilSemuaData();
+  const id: number = await bacaAngka("Masukkan ID barang yang diubah: ", true);
+  const index: number = dataBarang.findIndex((b) => b.id === id);
+
+  if (index === -1) {
+    console.log(`Barang dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+
+  const barang: Barang = dataBarang[index]!;
+  console.log(`\nData lama -> ${barang.nama} | ${barang.kategori} | ${formatRupiah(barang.harga)} | stok ${barang.stok}`);
+  console.log("Tekan Enter untuk melewati kolom yang tidak diubah.");
+
+  // Ubah nama.
+  const namaBaru: string = await tanya(`Nama baru [${barang.nama}]: `);
+  if (namaBaru !== "") {
+    barang.nama = namaBaru;
+  }
+
+  // Ubah kategori.
+  const kategoriBaru: string = await tanya(`Kategori baru [${barang.kategori}]: `);
+  if (kategoriBaru !== "") {
+    barang.kategori = kategoriBaru;
+  }
+
+  // Ubah harga dan stok (fungsi ubahHarga dan ubahStok).
+  await ubahHarga(barang);
+  await ubahStok(barang);
+
+  console.log("Data barang berhasil diubah.");
+}
+// ===== BAGIAN 7: DELETE (HAPUS DATA) =====
+
+// Menghapus barang berdasarkan ID dengan konfirmasi Y/N.
+async function hapusData(): Promise<void> {
+  console.log("\n--- HAPUS BARANG ---");
+  if (dataBarang.length === 0) {
+    console.log("Data barang masih kosong.");
+    return;
+  }
+
+  tampilSemuaData();
+  const id: number = await bacaAngka("Masukkan ID barang yang dihapus: ", true);
+  const index: number = dataBarang.findIndex((b) => b.id === id);
+
+  if (index === -1) {
+    console.log(`Barang dengan ID ${id} tidak ditemukan.`);
+    return;
+  }
+
+  const yakin: string = (await tanya(`Yakin hapus "${dataBarang[index]!.nama}"? (Y/N): `)).toUpperCase();
+  if (yakin === "Y" || yakin === "YA") {
+    dataBarang.splice(index, 1);
+    console.log("Barang berhasil dihapus.");
+  } else if (yakin === "N") {
+    console.log("Penghapusan dibatalkan.");
+  } else {
+    console.log("Jawaban tidak valid, penghapusan dibatalkan.");
+  }
+}
 
   console.log("ID | Nama                    | Kategori | Harga      | Stok");
   for (let i: number = 0; i < dataBarang.length; i++) {
@@ -247,3 +391,4 @@ function tampilDetailById(id: number): void {
     console.log(`Barang dengan ID ${id} tidak ditemukan.`);
     return;
   }
+
