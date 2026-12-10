@@ -1,4 +1,4 @@
-Kelas / Kelompok : T1F / Kelompok-6
+Kelas / Kelompok : T1F / Kelompok-06
 
 Link Repo Public : https://github.com/galanggstr24/UAS-KELOMPOK-6
 
