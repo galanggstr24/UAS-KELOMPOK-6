@@ -216,34 +216,24 @@ async function tambahData(): Promise<void> {
 }
 
 
-// ===== BAGIAN 2: MENU UTAMA =====
+// ----- (2) BAGIAN 10 -----
+// Perulangan menu sampai pengguna memilih keluar.
+async function menuUtama(): Promise<void> {
+  let berjalan: boolean = true;
 
-async function main(): Promise<void> {
-  console.log(`=== ${namaToko} ===`);
-
-  let jalan: boolean = true;
-  while (jalan) {
-    console.log("\n--- MENU ---");
-    console.log("1. Lihat semua barang");
-    console.log("2. Lihat detail barang");
-    console.log("3. Tambah barang");
-    console.log("4. Ubah barang");
-    console.log("5. Hapus barang");
-    console.log("0. Keluar");
-
-    const pilihan: string = await tanya("Pilih menu: ");
+  while (berjalan) {
+    tampilMenu();
+    const pilihan: string = await tanya("Pilih menu (0-6): ");
 
     switch (pilihan) {
       case "1":
-        tampilSemuaData();
+        await transaksiPenjualan();
         break;
-      case "2": {
-        const id: number = await bacaAngka("Masukkan ID barang: ", true);
-        tampilDetailById(id);
-        break;
-      }
-      case "3":
+      case "2":
         await tambahData();
+        break;
+      case "3":
+        await menuRead();
         break;
       case "4":
         await ubahData();
@@ -251,21 +241,44 @@ async function main(): Promise<void> {
       case "5":
         await hapusData();
         break;
+      case "6":
+        await cariData();
+        break;
       case "0":
-        jalan = false;
-        console.log("Terima kasih!");
+        console.log("Terima kasih telah menggunakan aplikasi kasir.");
+        berjalan = false;
         break;
       default:
-        console.log("Menu tidak valid.");
-
-
+        console.log("Menu tidak valid, silakan pilih 0-6.");
+        break;
     }
   }
 
-  rl.close(); // penting: tutup readline agar program berhenti
+  // Menutup input terminal setelah keluar.
+  rl.close();
 }
 
-main();
+// Menjalankan program dan menangani kesalahan.
+menuUtama().catch((error: unknown) => {
+  console.error("Terjadi kesalahan:", error);
+  rl.close();
+});
+
+function tampilMenu(): void {
+  console.log(`\n=== MENU UTAMA ${namaToko} ===`);
+  console.log("1. Transaksi penjualan");
+  console.log("2. Tambah barang");
+  console.log("3. Lihat data barang");
+  console.log("4. Ubah barang");
+  console.log("5. Hapus barang");
+  console.log("6. Cari barang");
+  console.log("0. Keluar");
+}
+
+
+  rl.close(); // penting: tutup readline agar program berhenti
+
+
 // Mengubah harga barang (Enter = lewati, input tetap divalidasi).
 async function ubahHarga(barang: Barang): Promise<void> {
   let selesaiHarga: boolean = false;
@@ -597,61 +610,3 @@ async function transaksiPenjualan(): Promise<void> {
   }
 }
 
-// ----- (2) BAGIAN 10 -----
-// Perulangan menu sampai pengguna memilih keluar.
-async function menuUtama(): Promise<void> {
-  let berjalan: boolean = true;
-
-  while (berjalan) {
-    tampilMenu();
-    const pilihan: string = await tanya("Pilih menu (0-6): ");
-
-    switch (pilihan) {
-      case "1":
-        await transaksiPenjualan();
-        break;
-      case "2":
-        await tambahData();
-        break;
-      case "3":
-        await menuRead();
-        break;
-      case "4":
-        await ubahData();
-        break;
-      case "5":
-        await hapusData();
-        break;
-      case "6":
-        await cariData();
-        break;
-      case "0":
-        console.log("Terima kasih telah menggunakan aplikasi kasir.");
-        berjalan = false;
-        break;
-      default:
-        console.log("Menu tidak valid, silakan pilih 0-6.");
-        break;
-    }
-  }
-
-  // Menutup input terminal setelah keluar.
-  rl.close();
-}
-
-// Menjalankan program dan menangani kesalahan.
-menuUtama().catch((error: unknown) => {
-  console.error("Terjadi kesalahan:", error);
-  rl.close();
-});
-
-function tampilMenu(): void {
-  console.log(`\n=== MENU UTAMA ${namaToko} ===`);
-  console.log("1. Transaksi penjualan");
-  console.log("2. Tambah barang");
-  console.log("3. Lihat data barang");
-  console.log("4. Ubah barang");
-  console.log("5. Hapus barang");
-  console.log("6. Cari barang");
-  console.log("0. Keluar");
-}
