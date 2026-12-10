@@ -645,6 +645,13 @@ menuUtama().catch((error: unknown) => {
   rl.close();
 });
 
-function tampilMenu() {
-  throw new Error("Function not implemented.");
+function tampilMenu(): void {
+  console.log(`\n=== MENU UTAMA ${namaToko} ===`);
+  console.log("1. Transaksi penjualan");
+  console.log("2. Tambah barang");
+  console.log("3. Lihat data barang");
+  console.log("4. Ubah barang");
+  console.log("5. Hapus barang");
+  console.log("6. Cari barang");
+  console.log("0. Keluar");
 }
